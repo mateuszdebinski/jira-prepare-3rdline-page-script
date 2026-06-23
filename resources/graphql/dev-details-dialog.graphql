@@ -1,0 +1,17 @@
+query DevDetailsDialog($issueId: ID!) {
+    developmentInformation(issueId: $issueId) {
+        details {
+            instanceTypes {
+                 repository {
+                     pullRequests {
+                         url
+                         name
+                         reviewers{
+                             isApproved
+                         }
+                     }
+                 }
+            }
+        }
+    }
+}
