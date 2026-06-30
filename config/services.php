@@ -108,9 +108,6 @@ $container->register(AppConfig::class)
 
         (int) $_ENV['CACHE_TTL'],
         (int) $_ENV['DEV_CACHE_TTL'],
-
-        $_ENV['OUTPUT_DIR'],
-        $_ENV['HISTORY_FILE'],
     ])
     ->setPublic(true);
 

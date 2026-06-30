@@ -55,6 +55,6 @@ final readonly class AtlassianGraphqlClient
             ]
         );
 
-        return $response->toArray(false);
+        return $response->toArray(true);
     }
 }

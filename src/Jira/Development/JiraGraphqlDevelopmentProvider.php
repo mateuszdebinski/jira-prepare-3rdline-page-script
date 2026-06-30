@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace App\Jira\Development;
 
-use App\Config\AppConfig;
 use App\Atlassian\AtlassianGraphqlClient;
 use App\Report\DTO\LinkedIssueDTO;
 use App\Report\DTO\PullRequestDTO;
 use Psr\Cache\InvalidArgumentException;
-use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Cache\ItemInterface;
 
 final readonly class JiraGraphqlDevelopmentProvider
     implements JiraDevelopmentProviderInterface
 {
     public function __construct(
         private AtlassianGraphqlClient $client,
-        private CacheInterface $cache,
-        private AppConfig $config,
-    ) {
+    )
+    {
     }
 
     /**
@@ -27,30 +23,20 @@ final readonly class JiraGraphqlDevelopmentProvider
      */
     public function getPullRequests(
         LinkedIssueDTO $issue
-    ): array {
+    ): array
+    {
 
-        $response =
-            $this->cache->get(
-                'prs_'.$issue->id,
-                function (
-                    ItemInterface $item
-                ) use ($issue) {
-                    $item->expiresAfter(
-                        $this->config->devCacheTtl
-                    );
+        $response = $this->client->query(
+            'DevDetailsDialog',
+            file_get_contents(
+                dirname(__DIR__, 3)
+                . '/resources/graphql/dev-details-dialog.graphql'
+            ),
+            [
+                'issueId' => $issue->id,
+            ]
+        );
 
-                    return $this->client->query(
-                        'DevDetailsDialog',
-                        file_get_contents(
-                            dirname(__DIR__, 3)
-                            . '/resources/graphql/dev-details-dialog.graphql'
-                        ),
-                        [
-                            'issueId' => $issue->id,
-                        ]
-                    );
-                }
-            );
 
         $result = [];
 

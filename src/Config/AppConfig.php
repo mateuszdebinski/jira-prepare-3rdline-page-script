@@ -27,8 +27,6 @@ final readonly class AppConfig
         public int    $cacheTtl,
         public int    $devCacheTtl,
 
-        public string $outputDir,
-        public string $historyFile,
     )
     {
     }
