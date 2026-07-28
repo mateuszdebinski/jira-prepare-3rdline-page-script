@@ -79,6 +79,25 @@ final readonly class JiraIssueRepository
         );
     }
 
+    public function getRecentComments(
+        string $issueKey,
+        int $maxResults = 10,
+    ): array {
+
+        $response = $this->client->get(
+            sprintf(
+                '/rest/api/3/issue/%s/comment',
+                $issueKey
+            ),
+            [
+                'orderBy' => '-created',
+                'maxResults' => $maxResults,
+            ]
+        );
+
+        return $response['comments'] ?? [];
+    }
+
     private function createMainIssueDto(
         array $issue,
     ): MainIssueDTO {
