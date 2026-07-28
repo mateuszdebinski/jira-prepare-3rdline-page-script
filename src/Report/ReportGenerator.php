@@ -7,6 +7,7 @@ namespace App\Report;
 use App\Config\AppConfig;
 use App\Confluence\ConfluenceHistoryService;
 use App\Jira\JiraDevelopmentService;
+use App\Jira\JiraHumanActivityChecker;
 use App\Jira\JiraIssueRepository;
 use App\Jira\JiraLinkedIssueResolver;
 use App\Report\DTO\ReportResultDTO;
@@ -20,6 +21,7 @@ final readonly class ReportGenerator
         private JiraDevelopmentService $developmentService,
         private ConfluenceHistoryService $historyService,
         private AppConfig $config,
+        private JiraHumanActivityChecker $activityChecker,
     ) {
     }
 
@@ -44,6 +46,10 @@ final readonly class ReportGenerator
         foreach ($mainIssues as $mainIssue) {
             if (isset($alreadyReported[$mainIssue->key])
             ) {
+                continue;
+            }
+
+            if (!$this->activityChecker->hasRecentHumanComment($mainIssue->key)) {
                 continue;
             }
 
