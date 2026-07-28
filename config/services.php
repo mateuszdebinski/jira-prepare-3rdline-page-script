@@ -14,6 +14,7 @@ use App\Jira\Development\JiraDevelopmentProviderInterface;
 use App\Jira\Development\JiraGraphqlDevelopmentProvider;
 use App\Jira\JiraClient;
 use App\Jira\JiraDevelopmentService;
+use App\Jira\JiraHumanActivityChecker;
 use App\Jira\JiraIssueRepository;
 use App\Jira\JiraLinkedIssueResolver;
 use App\Report\ReportGenerator;
@@ -150,6 +151,10 @@ $container->setAlias(
 
 $container->autowire(
     JiraDevelopmentService::class
+)->setPublic(true);
+
+$container->autowire(
+    JiraHumanActivityChecker::class
 )->setPublic(true);
 
 /*
