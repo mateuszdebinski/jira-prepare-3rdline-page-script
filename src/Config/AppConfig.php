@@ -27,6 +27,8 @@ final readonly class AppConfig
         public int    $cacheTtl,
         public int    $devCacheTtl,
 
+        public int    $humanActivityLookbackDays,
+
     )
     {
     }
