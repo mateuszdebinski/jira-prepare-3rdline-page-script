@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Jira;
 
+use App\Exception\JiraException;
 use App\Jira\JiraClient;
 use App\Jira\JiraIssueRepository;
 use App\Tests\Support\TestAppConfig;
@@ -47,10 +48,10 @@ final class JiraIssueRepositoryTest extends TestCase
         self::assertSame('1', $comments[0]['id']);
     }
 
-    public function testGetRecentCommentsReturnsEmptyArrayWhenResponseHasNoComments(): void
+    public function testGetRecentCommentsReturnsEmptyArrayWhenResponseHasGenuinelyNoComments(): void
     {
         $httpClient = new MockHttpClient(
-            static fn (): MockResponse => new MockResponse(json_encode([]))
+            static fn (): MockResponse => new MockResponse(json_encode(['comments' => []]))
         );
 
         $config = TestAppConfig::create();
@@ -60,5 +61,24 @@ final class JiraIssueRepositoryTest extends TestCase
         );
 
         self::assertSame([], $repository->getRecentComments('ISD-1', 10));
+    }
+
+    public function testGetRecentCommentsThrowsWhenResponseIsAnErrorBodyWithoutCommentsKey(): void
+    {
+        $httpClient = new MockHttpClient(
+            static fn (): MockResponse => new MockResponse(
+                json_encode(['errorMessages' => ['Issue does not exist']])
+            )
+        );
+
+        $config = TestAppConfig::create();
+        $repository = new JiraIssueRepository(
+            new JiraClient($httpClient, $config),
+            $config,
+        );
+
+        $this->expectException(JiraException::class);
+
+        $repository->getRecentComments('ISD-1', 10);
     }
 }

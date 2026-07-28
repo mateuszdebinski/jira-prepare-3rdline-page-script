@@ -110,7 +110,7 @@ $container->register(AppConfig::class)
         (int) $_ENV['CACHE_TTL'],
         (int) $_ENV['DEV_CACHE_TTL'],
 
-        (int) $_ENV['HUMAN_COMMENT_LOOKBACK_DAYS'],
+        (int) ($_ENV['HUMAN_COMMENT_LOOKBACK_DAYS'] ?? 14),
     ])
     ->setPublic(true);
 

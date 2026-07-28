@@ -57,6 +57,19 @@ final class JiraHumanActivityCheckerTest extends TestCase
         );
     }
 
+    public function testSkipsCommentsWithMissingOrMalformedCreatedFieldWithoutCrashing(): void
+    {
+        $comments = [
+            ['author' => ['accountType' => 'atlassian']],
+            ['author' => ['accountType' => 'atlassian'], 'created' => 'not-a-date'],
+            $this->comment(accountType: 'atlassian', daysAgo: 2),
+        ];
+
+        self::assertTrue(
+            $this->checkerWithComments($comments)->hasRecentHumanComment('ISD-1')
+        );
+    }
+
     private function comment(string $accountType, int $daysAgo): array
     {
         return [

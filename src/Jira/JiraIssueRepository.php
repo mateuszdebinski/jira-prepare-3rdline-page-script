@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jira;
 
 use App\Config\AppConfig;
+use App\Exception\JiraException;
 use App\Report\DTO\MainIssueDTO;
 
 final readonly class JiraIssueRepository
@@ -81,7 +82,7 @@ final readonly class JiraIssueRepository
 
     public function getRecentComments(
         string $issueKey,
-        int $maxResults = 10,
+        int $maxResults,
     ): array {
 
         $response = $this->client->get(
@@ -95,7 +96,13 @@ final readonly class JiraIssueRepository
             ]
         );
 
-        return $response['comments'] ?? [];
+        if (!array_key_exists('comments', $response)) {
+            throw new JiraException(
+                sprintf('Unexpected comment response for issue %s', $issueKey)
+            );
+        }
+
+        return $response['comments'];
     }
 
     private function createMainIssueDto(

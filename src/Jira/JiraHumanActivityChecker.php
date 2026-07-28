@@ -37,9 +37,17 @@ final readonly class JiraHumanActivityChecker
                 continue;
             }
 
-            $created = new \DateTimeImmutable(
-                $comment['created']
-            );
+            $createdRaw = $comment['created'] ?? null;
+
+            if (!is_string($createdRaw)) {
+                continue;
+            }
+
+            try {
+                $created = new \DateTimeImmutable($createdRaw);
+            } catch (\Exception) {
+                continue;
+            }
 
             if ($created >= $threshold) {
                 return true;
